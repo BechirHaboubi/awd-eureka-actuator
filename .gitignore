@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 venv/
 *.iml
+
+data/
+*.mv.db
+*.trace.db
