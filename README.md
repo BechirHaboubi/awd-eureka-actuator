@@ -471,6 +471,113 @@ L'algorithme utilisé par défaut est Round Robin. Les requêtes sont distribué
 
 ---
 
+---
+
+## Atelier 4 : Communication asynchrone avec RabbitMQ
+
+### Objectif
+
+Le but de cet atelier est de mettre en place une communication asynchrone entre les microservices JOB et CANDIDAT avec RabbitMQ.
+
+Lorsqu'un nouveau job est créé, le microservice JOB envoie un message à RabbitMQ. Le microservice CANDIDAT reçoit ensuite ce message et affiche une notification dans sa console.
+
+Nous avons utilisé une queue durable appelée `jobQueue`.
+
+---
+
+### Scénario 1 : notification lors de la création d'un job
+
+Dans ce premier scénario, nous avons démarré RabbitMQ, JOB et CANDIDAT.
+
+Nous avons ensuite ajouté une nouvelle offre avec Swagger dans le microservice JOB.
+
+Après l'enregistrement du job dans MySQL, JOB a envoyé un message vers RabbitMQ.
+
+Le message envoyé était :
+
+```text
+Nouvelle offre disponible : Développeur Spring Boot
+```
+
+Le microservice CANDIDAT a reçu ce message et l'a affiché dans sa console.
+
+#### 1. Création du job avec Swagger
+
+![Création du job dans Swagger](documentation/rabbitmq-scenario1-swagger-job.png)
+
+#### 2. Envoi du message par JOB
+
+![Message envoyé par JOB](documentation/rabbitmq-scenario1-producer.png)
+
+#### 3. Vérification dans RabbitMQ
+
+![Queue RabbitMQ](documentation/rabbitmq-scenario1-broker.png)
+
+#### 4. Réception de la notification par CANDIDAT
+
+![Notification reçue par CANDIDAT](documentation/rabbitmq-scenario1-consumer.png)
+
+Le premier scénario montre que la notification est envoyée automatiquement après la création d'un job.
+
+---
+
+### Scénario 2 : mise en attente des messages
+
+Dans ce deuxième scénario, nous avons vérifié que RabbitMQ peut conserver un message lorsque le consumer est arrêté.
+
+Nous avons commencé par arrêter le microservice CANDIDAT.
+
+Ensuite, nous avons ajouté une nouvelle offre avec Swagger dans le microservice JOB.
+
+Le message a été envoyé à RabbitMQ, mais il n'a pas été consommé immédiatement puisque CANDIDAT était arrêté.
+
+#### 1. Création du job pendant l'arrêt de CANDIDAT
+
+![Création du deuxième job](documentation/rabbitmq-scenario2-swagger-job.png)
+
+#### 2. Message en attente dans RabbitMQ
+
+Dans RabbitMQ Management, nous avons obtenu :
+
+- Consumers : 0
+- Ready : 1
+- Unacked : 0
+- Total : 1
+
+Cela montre que le message est bien conservé dans la queue `jobQueue`.
+
+![Message en attente Ready 1](documentation/rabbitmq-scenario2-ready-1.png)
+
+#### 3. Redémarrage de CANDIDAT
+
+Après le redémarrage du microservice CANDIDAT, le message en attente a été reçu et affiché dans sa console.
+
+![Notification après redémarrage](documentation/rabbitmq-scenario2-consumer-restart.png)
+
+#### 4. Vérification après consommation
+
+Après la réception du message, RabbitMQ affiche :
+
+- Consumers : 1
+- Ready : 0
+- Unacked : 0
+- Total : 0
+
+Cela confirme que le message a été consommé et acquitté.
+
+![Queue après consommation Ready 0](documentation/rabbitmq-scenario2-ready-0.png)
+
+---
+
+### Conclusion de l'atelier
+
+Dans cet atelier, nous avons mis en place une communication asynchrone entre JOB et CANDIDAT avec RabbitMQ.
+
+Le premier scénario montre qu'une notification est envoyée automatiquement lorsqu'un nouveau job est créé.
+
+Le deuxième scénario montre que RabbitMQ conserve les messages lorsque CANDIDAT est arrêté. Après son redémarrage, les messages en attente sont consommés.
+
+Les deux scénarios ont été testés avec succès.
 ## Conclusion
 
 Dans cet atelier, nous avons mis en place une API Gateway avec deux types de configuration.
