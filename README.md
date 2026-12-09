@@ -1,13 +1,8 @@
 # Atelier Eureka - Architecture Web Distribuée
 
-## Équipe
 
-- Chatha Dalhoumi
-- Dhia Trabelsi
-- Yassine Gharbi
-- Bechir Haboubi
 
-**Nom de l'équipe : smartcampus**
+
 
 ---
 
